@@ -1,6 +1,10 @@
 import tkinter as tk
 from tkinter import filedialog, messagebox
-import module
+import modules.cypher as cypher
+import modules.dll as dll
+import modules.halos_gate as halos_gate
+import modules.hells_gate as hells_gate
+import modules.iat as iat
 import subprocess
 import os
 
@@ -160,20 +164,20 @@ class OteriaAdversaryApp:
         
         # === Techniques d'évasion ===
         if evasion_options["iat"]:
-            code_parts.append(module.apply_iat_spoofing())
+            code_parts.append(iat.apply_iat_spoofing())
         
         if evasion_options["hellsgate"]:
-            code_parts.append(module.hells_gate())
+            code_parts.append(hells_gate.hells_gate())
         
         if evasion_options["halosgate"]:
-            code_parts.append(module.halos_gate())
+            code_parts.append(halos_gate.halos_gate())
         
         # === Chiffrement ===
         if encryption_options["xor"]:
-            code_parts.append(module.xor_cypher())
+            code_parts.append(cypher.xor_cypher())
         
         if encryption_options["aes"]:
-            code_parts.append(module.aes_cypher())
+            code_parts.append(cypher.aes_cypher())
         
         # === Fonction Main ===
         main_code = self.generate_main_function(evasion_options, encryption_options)

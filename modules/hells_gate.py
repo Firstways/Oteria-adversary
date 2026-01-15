@@ -1,36 +1,39 @@
+
+def hells_gate():
+    return """
 import winim/lean
 import winim/core
 
 proc ft_hell_syscall0(sysId: uint32): uint32 {.asmNoStackFrame.} =
-    asm """
+    asm \"\"\"
         mov %rcx, %rax
         syscall
         ret
-    """
+    \"\"\"
 
 proc ft_hell_syscall1(sysId: uint32, arg1: pointer): int32 {.asmNoStackFrame.} =
-    asm """
+    asm \"\"\"
         mov %rdx, %r10
         mov %rcx, %rax
         syscall
         ret
-    """
+    \"\"\"
 
 proc ft_hell_syscall2(sysId: uint32, arg1: pointer, arg2: pointer): int32 {.asmNoStackFrame.} =
-    asm """
+    asm \"\"\"
         mov %rdx, %r10    
         mov %rcx, %rax    
         syscall
         ret
-    """
+    \"\"\"
 
 proc ft_hell_syscall3(sysId: uint32, arg1: pointer, arg2: pointer, arg3: pointer): int32 {.asmNoStackFrame.} =
-    asm """
+    asm \"\"\"
         mov %rdx, %r10    
         mov %rcx, %rax   
         syscall
         ret
-    """
+    \"\"\"
 
 proc ft_get_syscall_id(ft_func: string): uint32 =
     # Récupérer le module ntdll.dll chargé en mémoire
@@ -62,35 +65,5 @@ proc ft_get_syscall_id(ft_func: string): uint32 =
             break
 
     return syscall_id
+    """
 
-#############################################################################
-#       Valeurs de tests ci-dessous, inutile dans le code final             #
-#############################################################################
-
-# echo ft_hell_syscall0(ft_get_syscall_id("NtGetCurrentProcessorNumber"))
-
-# type PROCESSOR_NUMBER = object
-#     Group: uint16
-#     Number: uint8
-#     Reserved: uint8
-# var pn: PROCESSOR_NUMBER
-# let err = ft_hell_syscall1(ft_get_syscall_id("NtGetCurrentProcessorNumberEx"), addr pn)
-
-# echo "CPU number = ", pn.Number
-# echo "CPU group  = ", pn.Group
-
-# var minRes: uint32
-# var maxRes: uint32
-# var curRes: uint32
-
-# let status = ft_hell_syscall3(
-#   ft_get_syscall_id("NtQueryTimerResolution"),
-#   addr minRes,
-#   addr maxRes,
-#   addr curRes
-# )
-
-# echo "Status = ", status
-# echo "Min = ", minRes
-# echo "Max = ", maxRes
-# echo "Cur = ", curRes
