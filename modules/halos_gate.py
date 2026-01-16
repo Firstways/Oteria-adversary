@@ -1,9 +1,6 @@
 
 def halos_gate():
     return"""
-import winim/lean
-import winim/core
-
 proc ft_halo_syscall0(sysId: uint32,syscallAddr: pointer): int32 {.asmNoStackFrame.} =
     asm \"\"\"
         xor %r10, %r10          

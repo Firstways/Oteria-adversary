@@ -1,9 +1,6 @@
 
 def hells_gate():
     return """
-import winim/lean
-import winim/core
-
 proc ft_hell_syscall0(sysId: uint32): uint32 {.asmNoStackFrame.} =
     asm \"\"\"
         mov %rcx, %rax
