@@ -41,7 +41,8 @@ class OteriaAdversaryApp:
 
     def generate_nim_code(self, evasion_options, encryption_options, shellcode_declaration):
         """Génère le code Nim complet basé sur les options sélectionnées"""
-        code_parts.append(main.add_import)
+        code_parts = []
+        code_parts.append(main.add_import())
 
         
         # Ajouter le shellcode directement depuis le fichier
@@ -66,7 +67,7 @@ class OteriaAdversaryApp:
             code_parts.append(cypher.aes_cypher())
         
         # === Fonction Main ===
-        main_code = main.generate_main_function(evasion_options, encryption_options)
+        main_code = main.generate_main_function(evasion_options, encryption_options,shellcode_declaration)
 
         #main_code = self.generate_main_function(evasion_options, encryption_options)
         code_parts.append(main_code)
