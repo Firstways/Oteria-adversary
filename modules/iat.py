@@ -15,7 +15,7 @@ proc iat_VirtualAlloc(kernel32:HMODULE,len:SIZE_T): LPVOID=
 
   let pointer_VirtualAlloc = cast[VirtualAllocFunc](address_VirtualAlloc)
 
-  let buffer = pointer_VirtualAlloc(nil,len, MEM_COMMIT,PAGE_READ_WRITE)
+  let buffer = pointer_VirtualAlloc(nil,len, MEM_COMMIT,PAGE_READWRITE)
 
   return buffer
 

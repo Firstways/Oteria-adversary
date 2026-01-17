@@ -5,7 +5,7 @@ import modules.dll as dll
 import modules.halos_gate as halos_gate
 import modules.hells_gate as hells_gate
 import modules.iat as iat
-import modules.main as main
+import modules.main as template
 
 import subprocess
 import os
@@ -42,7 +42,7 @@ class OteriaAdversaryApp:
     def generate_nim_code(self, evasion_options, encryption_options, shellcode_declaration):
         """Génère le code Nim complet basé sur les options sélectionnées"""
         code_parts = []
-        code_parts.append(main.add_import())
+        code_parts.append(template.add_import())
 
         
         # Ajouter le shellcode directement depuis le fichier
@@ -67,7 +67,7 @@ class OteriaAdversaryApp:
             code_parts.append(cypher.aes_cypher())
         
         # === Fonction Main ===
-        main_code = main.generate_main_function(evasion_options, encryption_options,shellcode_declaration)
+        main_code = template.generate_main_function(evasion_options, encryption_options)
 
         #main_code = self.generate_main_function(evasion_options, encryption_options)
         code_parts.append(main_code)
@@ -228,7 +228,7 @@ class OteriaAdversaryApp:
         filename = filedialog.askopenfilename(
             title="Choisir un fichier d'entrée",
             filetypes=[
-                ("Fichiers exécutables", "*.txt"),
+                ("Fichiers texte", "*.txt"),
                 ("Tous les fichiers", "*.*")
             ]
         )
@@ -241,7 +241,7 @@ class OteriaAdversaryApp:
     
     def choose_folder(self):
         """Ouvre une boîte de dialogue pour sélectionner un dossier"""
-        foldername = filedialog.askdirectory(title="Choisir un dossier de sortie")
+        foldername = filedialog.askdirectory(initialdir=os.getcwd(),title="Choisir un dossier de sortie")
         if foldername:
             self.output_folder = foldername
             # Afficher seulement le nom du dossier si le chemin est trop long
@@ -301,7 +301,7 @@ class OteriaAdversaryApp:
             exe_path = os.path.join(self.output_folder, "loader.exe")
             
             compile_result = subprocess.run(
-                ["nim", "c", "-d:release", "--opt:size", f"--out:{exe_path}", nim_file_path],
+                ["nim", "c", "-d:release", f"--out:{exe_path}", nim_file_path],
                 capture_output=True,
                 text=True,
                 check=True
