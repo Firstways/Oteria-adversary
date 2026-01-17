@@ -31,6 +31,7 @@ class OteriaAdversaryApp:
         # Variables pour les chemins de fichiers
         self.input_file = ""
         self.output_folder = ""
+        self.dll_name =""
         
         self.create_widgets()
 
@@ -92,13 +93,22 @@ class OteriaAdversaryApp:
         evasion_frame.pack(padx=20, pady=10, fill="both", expand=True)
         
         # Checkboxes d'évasion
+        dll_frame = tk.Frame(evasion_frame)
+        dll_frame.pack(anchor="w", pady=5, fill="x")
+        
         self.dll_checkbox = tk.Checkbutton(
-            evasion_frame, 
+            dll_frame, 
             text="DLL Injection", 
             variable=self.dll_var,
-            command=self.update_state
+            command=self.update_dll_state  # ← Nouvelle fonction
         )
-        self.dll_checkbox.pack(anchor="w", pady=5)
+        self.dll_checkbox.pack(side="left")
+        
+        self.dll_entry = tk.Entry(dll_frame, width=20)
+        self.dll_entry.pack(side="left", padx=10)
+        self.dll_entry.config(state="disabled")  # Désactivé par défaut
+        self.dll_entry.insert(0, "nom_de_la_dll.dll")
+        self.dll_entry.config(fg="gray")   
         
         self.iat_checkbox = tk.Checkbutton(
             evasion_frame,
@@ -199,7 +209,10 @@ class OteriaAdversaryApp:
             self.halosgate_checkbox.config(state="disabled")
             self.hellsgate_checkbox.config(state="disabled")
             return  # Important : sortir de la fonction ici
-        
+            self.dll_entry.config(state="normal", fg="black")
+            if self.dll_entry.get() == "nom_de_la_dll.dll":
+                self.dll_entry.delete(0, tk.END)
+            
         # Si on arrive ici, DLL n'est pas coché
         # On peut donc réactiver IAT (sauf si Hell's ou Halo's Gate est coché)
         if not self.hellsgate_var.get() and not self.halosgate_var.get():
@@ -256,11 +269,18 @@ class OteriaAdversaryApp:
         if not self.input_file:
             messagebox.showwarning("Attention", "Veuillez sélectionner un fichier d'entrée (shellcode)")
             return
-        
-        if not self.output_folder:
-            messagebox.showwarning("Attention", "Veuillez sélectionner un dossier de sortie")
+    
+        if self.dll_var.get():
+            dll_name = self.dll_entry.get().strip()
+        if not dll_name or dll_name == "nom_de_la_dll.dll":
+            messagebox.showwarning("Attention", "Veuillez renseigner le nom de la DLL")
             return
+        if not dll_name.endswith(".dll"):
+            messagebox.showwarning("Attention", "Le nom de la DLL doit se terminer par .dll")
+            return
+        self.dll_name = dll_name
         
+  
         # Récupérer les options d'évasion
         evasion_options = {
             "dll": self.dll_var.get(),
