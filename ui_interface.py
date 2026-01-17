@@ -49,7 +49,7 @@ class OteriaAdversaryApp:
         
         # === Techniques d'évasion ===
         if evasion_options["dll"]:
-            code_parts.append(dll.inject_dll(dll_function.get()))
+            code_parts.append(dll.inject_dll( self.dll_function_entry.get()))
 
         if evasion_options["iat"]:
             code_parts.append(iat.apply_iat_spoofing())
@@ -71,7 +71,8 @@ class OteriaAdversaryApp:
         main_code = template.generate_main_function(evasion_options, encryption_options)
 
         #main_code = self.generate_main_function(evasion_options, encryption_options)
-        code_parts.append(main_code)
+        if not evasion_options["dll"]:
+            code_parts.append(main_code)
         
 
         
@@ -92,20 +93,22 @@ class OteriaAdversaryApp:
         evasion_frame = tk.LabelFrame(self.root, text="Techniques d'évasion", padx=20, pady=20)
         evasion_frame.pack(padx=20, pady=10, fill="both", expand=True)
         
-        # Checkboxes d'évasion
-        dll_frame = tk.Frame(evasion_frame)
-        dll_frame.pack(anchor="w", pady=5, fill="x")
-        
+
         self.dll_checkbox = tk.Checkbutton(
                 evasion_frame, 
                 text="DLL Injection", 
                 variable=self.dll_var,
                 command=self.update_dll_state
-            )
+        )
+
         self.dll_checkbox.pack(anchor="w", pady=5)
 
         dll_fields_frame = tk.Frame(evasion_frame)
         dll_fields_frame.pack(anchor="w", padx=30, pady=5, fill="x")
+            
+        dll_name_frame = tk.Frame(dll_fields_frame)
+        dll_name_frame.pack(anchor="w", pady=2, fill="x")
+    
         dll_name_label = tk.Label(dll_name_frame, text="Nom DLL:", width=15, anchor="w")
         dll_name_label.pack(side="left")
             
@@ -222,11 +225,6 @@ class OteriaAdversaryApp:
             self.dll_entry.config(state="normal", fg="black")
             self.dll_function_entry.config(state="normal", fg="black")
             
-            # Effacer le placeholder si c'est la valeur par défaut
-            if self.dll_entry.get() == "kernel32.dll":
-                self.dll_entry.delete(0, tk.END)
-            if self.dll_function_entry.get() == "VirtualAlloc":
-                self.dll_function_entry.delete(0, tk.END)
         else:
             # Désactiver les champs
             self.dll_entry.config(state="disabled", fg="gray")
@@ -234,9 +232,7 @@ class OteriaAdversaryApp:
             
             # Remettre les placeholders
             self.dll_entry.delete(0, tk.END)
-            self.dll_entry.insert(0, "kernel32.dll")
             self.dll_function_entry.delete(0, tk.END)
-            self.dll_function_entry.insert(0, "VirtualAlloc")
         
         # Appeler update_state pour gérer les autres checkboxes
         self.update_state()
@@ -312,30 +308,22 @@ class OteriaAdversaryApp:
     
         if self.dll_var.get():
             dll_name = self.dll_entry.get().strip()
-        if not dll_name or dll_name == "nom_de_la_dll.dll":
-            messagebox.showwarning("Attention", "Veuillez renseigner le nom de la DLL")
-            return
-        if not dll_name.endswith(".dll"):
-            messagebox.showwarning("Attention", "Le nom de la DLL doit se terminer par .dll")
-            return
-        self.dll_name = dll_name
-        
-        if self.dll_var.get():
-            dll_name = self.dll_entry.get().strip()
             dll_function = self.dll_function_entry.get().strip()
             
             # Vérifier le nom de la DLL
             if not dll_name:
                 messagebox.showwarning("Attention", "Veuillez renseigner le nom de la DLL")
                 return
-            if dll_name.endswith(".dll"):
-                messagebox.showwarning("Attention", "Merci de mettre seulement le nom de la dll sans l'extension")
-                return
-            
+        
             # Vérifier le nom de la fonction
             if not dll_function:
                 messagebox.showwarning("Attention", "Veuillez renseigner le nom de la fonction")
                 return
+        
+            # Stocker les valeurs
+            self.dll_name = dll_name
+            self.dll_function = dll_function
+
 
         # Récupérer les options d'évasion
         evasion_options = {
@@ -377,8 +365,11 @@ class OteriaAdversaryApp:
             exe_path = os.path.join(self.output_folder, "loader.exe")
             
             if evasion_options["dll"]:
+                print(f"dllname :{self.dll_name}")
+                print(f"nim_file_path :{nim_file_path}")
+
                 compile_result = subprocess.run(
-                    ["nim", "-d=mingw", "--app=lib","--nomain", f"--out:{self.dll_name+".dll"}", nim_file_path],
+                    ["nim", "-d=mingw", "--app:lib","--nomain", f"--out:{self.dll_name}", nim_file_path],
                     capture_output=True,
                     text=True,
                     check=True
