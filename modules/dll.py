@@ -1,4 +1,4 @@
-def inject_dll(func_name, ):
+def inject_dll(func_name ):
     return"""
 proc NimMain() {.cdecl, importc.}
 

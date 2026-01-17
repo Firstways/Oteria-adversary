@@ -32,14 +32,11 @@ class OteriaAdversaryApp:
         self.input_file = ""
         self.output_folder = ""
         self.dll_name =""
+        self.dll_function =""
         
         self.create_widgets()
 
-    
-
      
-        
-
     def generate_nim_code(self, evasion_options, encryption_options, shellcode_declaration):
         """Génère le code Nim complet basé sur les options sélectionnées"""
         code_parts = []
@@ -51,6 +48,9 @@ class OteriaAdversaryApp:
         # Ajouter les fonctions selon les options
         
         # === Techniques d'évasion ===
+        if evasion_options["dll"]:
+            code_parts.append(dll.inject_dll(dll_function.get()))
+
         if evasion_options["iat"]:
             code_parts.append(iat.apply_iat_spoofing())
         
@@ -97,19 +97,34 @@ class OteriaAdversaryApp:
         dll_frame.pack(anchor="w", pady=5, fill="x")
         
         self.dll_checkbox = tk.Checkbutton(
-            dll_frame, 
-            text="DLL Injection", 
-            variable=self.dll_var,
-            command=self.update_dll_state  # ← Nouvelle fonction
-        )
-        self.dll_checkbox.pack(side="left")
+                evasion_frame, 
+                text="DLL Injection", 
+                variable=self.dll_var,
+                command=self.update_dll_state
+            )
+        self.dll_checkbox.pack(anchor="w", pady=5)
+
+        dll_fields_frame = tk.Frame(evasion_frame)
+        dll_fields_frame.pack(anchor="w", padx=30, pady=5, fill="x")
+        dll_name_label = tk.Label(dll_name_frame, text="Nom DLL:", width=15, anchor="w")
+        dll_name_label.pack(side="left")
+            
+    
+        self.dll_entry = tk.Entry(dll_name_frame, width=30)
+        self.dll_entry.pack(side="left", padx=5)
+        self.dll_entry.config(state="disabled", fg="gray")
+
+        dll_func_frame = tk.Frame(dll_fields_frame)
+        dll_func_frame.pack(anchor="w", pady=2, fill="x")
         
-        self.dll_entry = tk.Entry(dll_frame, width=20)
-        self.dll_entry.pack(side="left", padx=10)
-        self.dll_entry.config(state="disabled")  # Désactivé par défaut
-        self.dll_entry.insert(0, "nom_de_la_dll.dll")
-        self.dll_entry.config(fg="gray")   
+        dll_func_label = tk.Label(dll_func_frame, text="Fonction:", width=15, anchor="w")
+        dll_func_label.pack(side="left")
         
+        self.dll_function_entry = tk.Entry(dll_func_frame, width=30)
+        self.dll_function_entry.pack(side="left", padx=5)
+        self.dll_function_entry.config(state="disabled", fg="gray")
+
+
         self.iat_checkbox = tk.Checkbutton(
             evasion_frame,
             text="IAT Spoofing",
@@ -200,6 +215,32 @@ class OteriaAdversaryApp:
         )
         validate_button.pack(pady=20)
 
+    def update_dll_state(self):
+        """Gère l'activation/désactivation des champs DLL"""
+        if self.dll_var.get():
+            # Activer les champs
+            self.dll_entry.config(state="normal", fg="black")
+            self.dll_function_entry.config(state="normal", fg="black")
+            
+            # Effacer le placeholder si c'est la valeur par défaut
+            if self.dll_entry.get() == "kernel32.dll":
+                self.dll_entry.delete(0, tk.END)
+            if self.dll_function_entry.get() == "VirtualAlloc":
+                self.dll_function_entry.delete(0, tk.END)
+        else:
+            # Désactiver les champs
+            self.dll_entry.config(state="disabled", fg="gray")
+            self.dll_function_entry.config(state="disabled", fg="gray")
+            
+            # Remettre les placeholders
+            self.dll_entry.delete(0, tk.END)
+            self.dll_entry.insert(0, "kernel32.dll")
+            self.dll_function_entry.delete(0, tk.END)
+            self.dll_function_entry.insert(0, "VirtualAlloc")
+        
+        # Appeler update_state pour gérer les autres checkboxes
+        self.update_state()
+
     def update_state(self):
         """Gère la logique d'activation/désactivation des checkboxes"""
         
@@ -265,7 +306,6 @@ class OteriaAdversaryApp:
     
 
     def validate(self):
-        """Valide la sélection et lance le traitement"""
         if not self.input_file:
             messagebox.showwarning("Attention", "Veuillez sélectionner un fichier d'entrée (shellcode)")
             return
@@ -280,7 +320,23 @@ class OteriaAdversaryApp:
             return
         self.dll_name = dll_name
         
-  
+        if self.dll_var.get():
+            dll_name = self.dll_entry.get().strip()
+            dll_function = self.dll_function_entry.get().strip()
+            
+            # Vérifier le nom de la DLL
+            if not dll_name:
+                messagebox.showwarning("Attention", "Veuillez renseigner le nom de la DLL")
+                return
+            if dll_name.endswith(".dll"):
+                messagebox.showwarning("Attention", "Merci de mettre seulement le nom de la dll sans l'extension")
+                return
+            
+            # Vérifier le nom de la fonction
+            if not dll_function:
+                messagebox.showwarning("Attention", "Veuillez renseigner le nom de la fonction")
+                return
+
         # Récupérer les options d'évasion
         evasion_options = {
             "dll": self.dll_var.get(),
@@ -320,12 +376,20 @@ class OteriaAdversaryApp:
             
             exe_path = os.path.join(self.output_folder, "loader.exe")
             
-            compile_result = subprocess.run(
-                ["nim", "c", "-d:release", f"--out:{exe_path}", nim_file_path],
-                capture_output=True,
-                text=True,
-                check=True
-            )
+            if evasion_options["dll"]:
+                compile_result = subprocess.run(
+                    ["nim", "-d=mingw", "--app=lib","--nomain", f"--out:{self.dll_name+".dll"}", nim_file_path],
+                    capture_output=True,
+                    text=True,
+                    check=True
+                )
+            else:
+                compile_result = subprocess.run(
+                    ["nim", "c", "-d:release", f"--out:{exe_path}", nim_file_path],
+                    capture_output=True,
+                    text=True,
+                    check=True
+                )
             
             print(f"✓ Compilation réussie!")
             print(f"✓ Exécutable généré: {exe_path}")
