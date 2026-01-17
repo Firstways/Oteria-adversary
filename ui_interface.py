@@ -369,7 +369,7 @@ class OteriaAdversaryApp:
                 print(f"nim_file_path :{nim_file_path}")
 
                 compile_result = subprocess.run(
-                    ["nim", "-d=mingw", "--app:lib","--nomain", f"--out:{self.dll_name}", nim_file_path],
+                    ["nim", "c","-d=release","--passL:-static","--app:lib","--nomain", f"--out:{self.dll_name}.dll", nim_file_path],
                     capture_output=True,
                     text=True,
                     check=True
