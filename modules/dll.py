@@ -39,8 +39,7 @@ proc NimMain() {.cdecl, importc.}
   # Nettoyer
   discard VirtualFree(allocated, 0, MEM_RELEASE)
 
-
-  proc DllMain(hinstDLL: HINSTANCE, fdwReason: DWORD, lpvReserved: LPVOID): BOOL {.stdcall, exportc, dynlib.} =
+proc DllMain(hinstDLL: HINSTANCE, fdwReason: DWORD, lpvReserved: LPVOID): BOOL {.stdcall, exportc, dynlib.} =
   if fdwReason == DLL_PROCESS_ATTACH:
     NimMain()
 

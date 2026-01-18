@@ -8,6 +8,8 @@ import modules.iat as iat
 import modules.main as template
 import modules.fiber as fiber
 import modules.bypass_sandbox_and_anti_debug as bypass
+import modules.unhooking as unhooking
+import modules.entropy_dilution as entropy
 
 import subprocess
 import os
@@ -31,8 +33,9 @@ class OteriaAdversaryApp:
         self.bypass_var = tk.BooleanVar()
         self.default_var = tk.BooleanVar()
         self.fiber_var = tk.BooleanVar()
-
+        self.unhooking = tk.BooleanVar()
         self.hellsgate_var = tk.BooleanVar()
+        self.entropy = tk.BooleanVar()
 
         
         # Variables pour les checkboxes - Chiffrement
@@ -62,6 +65,12 @@ class OteriaAdversaryApp:
 
         if evasion_options["iat"]:
             code_parts.append(iat.apply_iat_spoofing())
+        
+        if evasion_options["unhooking"]:
+            code_parts.append(unhooking.unhooking())
+
+        if evasion_options["entropy"]:
+            code_parts.append(entropy.entropyDilution())
         
         if evasion_options["hellsgate"]:
             code_parts.append(hells_gate.hells_gate())
@@ -151,6 +160,22 @@ class OteriaAdversaryApp:
         self.dll_function_entry = tk.Entry(dll_func_frame, width=30)
         self.dll_function_entry.pack(side="left", padx=5)
         self.dll_function_entry.config(state="disabled", fg="gray")
+
+        self.unhooking_checkbox = tk.Checkbutton(
+            evasion_frame,
+            text="Unhooking",
+            variable=self.unhooking,
+            command=self.update_state
+        )
+        self.unhooking_checkbox.pack(anchor="w", pady=5)
+
+        self.entropy_checkbox = tk.Checkbutton(
+            evasion_frame,
+            text="Entropy Dilution",
+            variable=self.entropy,
+            command=self.update_state
+        )
+        self.entropy_checkbox.pack(anchor="w", pady=5)
 
         self.iat_checkbox = tk.Checkbutton(
             evasion_frame,
@@ -434,7 +459,9 @@ class OteriaAdversaryApp:
             "hellsgate": self.hellsgate_var.get(),
             "bypass": self.bypass_var.get(),
             "default":self.default_var.get(),
-            "fiber": self.fiber_var.get()
+            "fiber": self.fiber_var.get(),
+            "unhooking": self.unhooking.get(),
+            "entropy": self.entropy.get()
         }
         
         # Récupérer les options de chiffrement

