@@ -6,6 +6,7 @@ import modules.halos_gate as halos_gate
 import modules.hells_gate as hells_gate
 import modules.iat as iat
 import modules.main as template
+import modules.fiber as fiber
 import modules.bypass_sandbox_and_anti_debug as bypass
 
 import subprocess
@@ -26,7 +27,7 @@ class OteriaAdversaryApp:
         self.hellsgate_var = tk.BooleanVar()
         self.bypass_var = tk.BooleanVar()
         self.default_var = tk.BooleanVar()
-
+        self.fiber_var = tk.BooleanVar()
 
         self.hellsgate_var = tk.BooleanVar()
 
@@ -67,6 +68,9 @@ class OteriaAdversaryApp:
 
         if evasion_options["bypass"]:
             code_parts.append(bypass.bypass())
+
+        if evasion_options["fiber"]:
+            code_parts.append(fiber.fiber_func())
         
         # === Chiffrement ===
         if encryption_options["xor"]:
@@ -154,6 +158,14 @@ class OteriaAdversaryApp:
             command=self.update_state
         )
         self.iat_checkbox.pack(anchor="w", pady=5)
+        
+        self.fiber_checkbox = tk.Checkbutton(
+            evasion_frame,
+            text="fiber",
+            variable=self.fiber_var,
+            command=self.update_state
+        )
+        self.fiber_checkbox.pack(anchor="w", pady=5)
         
         self.default_checkbox = tk.Checkbutton(
             evasion_frame,
@@ -378,7 +390,8 @@ class OteriaAdversaryApp:
             "halosgate": self.halosgate_var.get(),
             "hellsgate": self.hellsgate_var.get(),
             "bypass": self.bypass_var.get(),
-            "default":self.default_var.get()
+            "default":self.default_var.get(),
+            "fiber": self.fiber_var.get()
         }
         
         # Récupérer les options de chiffrement

