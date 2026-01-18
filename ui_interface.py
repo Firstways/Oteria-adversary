@@ -6,6 +6,7 @@ import modules.halos_gate as halos_gate
 import modules.hells_gate as hells_gate
 import modules.iat as iat
 import modules.main as template
+import modules.bypass_sandbox_and_anti_debug as bypass
 
 import subprocess
 import os
@@ -16,13 +17,17 @@ class OteriaAdversaryApp:
     def __init__(self, root):
         self.root = root
         self.root.title("Oteria Adversary")
-        self.root.geometry("700x700")  # Fenêtre plus grande
+        self.root.geometry("800x800")  # Fenêtre plus grande
         
         # Variables pour les checkboxes - Techniques d'évasion
         self.dll_var = tk.BooleanVar()
         self.iat_var = tk.BooleanVar()
         self.halosgate_var = tk.BooleanVar()
         self.hellsgate_var = tk.BooleanVar()
+        self.bypass_var = tk.BooleanVar()
+
+        self.hellsgate_var = tk.BooleanVar()
+
         
         # Variables pour les checkboxes - Chiffrement
         self.xor_var = tk.BooleanVar()
@@ -33,7 +38,7 @@ class OteriaAdversaryApp:
         self.output_folder = ""
         self.dll_name =""
         self.dll_function =""
-        
+
         self.create_widgets()
 
      
@@ -48,8 +53,6 @@ class OteriaAdversaryApp:
         # Ajouter les fonctions selon les options
         
         # === Techniques d'évasion ===
-        if evasion_options["dll"]:
-            code_parts.append(dll.inject_dll( self.dll_function_entry.get()))
 
         if evasion_options["iat"]:
             code_parts.append(iat.apply_iat_spoofing())
@@ -59,6 +62,9 @@ class OteriaAdversaryApp:
         
         if evasion_options["halosgate"]:
             code_parts.append(halos_gate.halos_gate())
+
+        if evasion_options["bypass"]:
+            code_parts.append(bypass.bypass())
         
         # === Chiffrement ===
         if encryption_options["xor"]:
@@ -67,6 +73,9 @@ class OteriaAdversaryApp:
         if encryption_options["aes"]:
             code_parts.append(cypher.aes_cypher())
         
+        if evasion_options["dll"]:
+            code_parts.append(dll.inject_dll( self.dll_function_entry.get(),self.iat_var.get()))
+
         # === Fonction Main ===
         main_code = template.generate_main_function(evasion_options, encryption_options)
 
@@ -89,18 +98,28 @@ class OteriaAdversaryApp:
             self.aes_checkbox.config(state="normal")
 
     def create_widgets(self):
-        # Frame pour les techniques d'évasion
-        evasion_frame = tk.LabelFrame(self.root, text="Techniques d'évasion", padx=20, pady=20)
-        evasion_frame.pack(padx=20, pady=10, fill="both", expand=True)
+        # Frame principal avec deux colonnes
+        main_container = tk.Frame(self.root)
+        main_container.pack(padx=20, pady=10, fill="both")
         
-
+        # Colonne gauche
+        left_column = tk.Frame(main_container)
+        left_column.pack(side="left", fill="both", padx=(0, 10))
+        
+        # Colonne droite
+        right_column = tk.Frame(main_container)
+        right_column.pack(side="left", fill="both", padx=(10, 0))
+        
+        # === COLONNE GAUCHE: Techniques d'évasion ===
+        evasion_frame = tk.LabelFrame(left_column, text="Techniques d'évasion", padx=20, pady=20)
+        evasion_frame.pack(fill="both", expand=True)
+        
         self.dll_checkbox = tk.Checkbutton(
-                evasion_frame, 
-                text="DLL Injection", 
-                variable=self.dll_var,
-                command=self.update_dll_state
+            evasion_frame, 
+            text="DLL Injection", 
+            variable=self.dll_var,
+            command=self.update_dll_state
         )
-
         self.dll_checkbox.pack(anchor="w", pady=5)
 
         dll_fields_frame = tk.Frame(evasion_frame)
@@ -108,11 +127,10 @@ class OteriaAdversaryApp:
             
         dll_name_frame = tk.Frame(dll_fields_frame)
         dll_name_frame.pack(anchor="w", pady=2, fill="x")
-    
+
         dll_name_label = tk.Label(dll_name_frame, text="Nom DLL:", width=15, anchor="w")
         dll_name_label.pack(side="left")
             
-    
         self.dll_entry = tk.Entry(dll_name_frame, width=30)
         self.dll_entry.pack(side="left", padx=5)
         self.dll_entry.config(state="disabled", fg="gray")
@@ -127,7 +145,6 @@ class OteriaAdversaryApp:
         self.dll_function_entry.pack(side="left", padx=5)
         self.dll_function_entry.config(state="disabled", fg="gray")
 
-
         self.iat_checkbox = tk.Checkbutton(
             evasion_frame,
             text="IAT Spoofing",
@@ -135,6 +152,14 @@ class OteriaAdversaryApp:
             command=self.update_state
         )
         self.iat_checkbox.pack(anchor="w", pady=5)
+        
+        self.bypass_checkbox = tk.Checkbutton(
+            evasion_frame,
+            text="Anti debug and bypass sandbox",
+            variable=self.bypass_var,
+            command=self.update_state
+        )
+        self.bypass_checkbox.pack(anchor="w", pady=5)
         
         self.halosgate_checkbox = tk.Checkbutton(
             evasion_frame,
@@ -152,9 +177,11 @@ class OteriaAdversaryApp:
         )
         self.hellsgate_checkbox.pack(anchor="w", pady=5)
         
+        # === COLONNE DROITE: Chiffrement et Fichiers ===
+        
         # Frame pour le chiffrement
-        encryption_frame = tk.LabelFrame(self.root, text="Chiffrement", padx=20, pady=20)
-        encryption_frame.pack(padx=20, pady=10, fill="both")
+        encryption_frame = tk.LabelFrame(right_column, text="Chiffrement", padx=20, pady=20)
+        encryption_frame.pack(fill="both", pady=(0, 10))
         
         self.xor_checkbox = tk.Checkbutton(
             encryption_frame,
@@ -172,9 +199,9 @@ class OteriaAdversaryApp:
         )
         self.aes_checkbox.pack(anchor="w", pady=5)
         
-        # Frame pour les fichiers (reste identique)
-        files_frame = tk.LabelFrame(self.root, text="Fichiers", padx=20, pady=20)
-        files_frame.pack(padx=20, pady=10, fill="both")
+        # Frame pour les fichiers
+        files_frame = tk.LabelFrame(right_column, text="Fichiers", padx=20, pady=20)
+        files_frame.pack(fill="both", expand=True)
         
         file_button = tk.Button(
             files_frame,
@@ -206,7 +233,7 @@ class OteriaAdversaryApp:
         )
         self.folder_label.pack(pady=5)
         
-        # Bouton de validation
+        # Bouton de validation (en bas, centré)
         validate_button = tk.Button(
             self.root,
             text="Générer Loader",
@@ -217,7 +244,7 @@ class OteriaAdversaryApp:
             height=2
         )
         validate_button.pack(pady=20)
-
+        
     def update_dll_state(self):
         """Gère l'activation/désactivation des champs DLL"""
         if self.dll_var.get():
@@ -239,29 +266,23 @@ class OteriaAdversaryApp:
 
     def update_state(self):
         """Gère la logique d'activation/désactivation des checkboxes"""
-        
-        # Si DLL est coché, désactiver toutes les autres options
+                
         if self.dll_var.get():
-            self.iat_checkbox.config(state="disabled")
-            self.halosgate_checkbox.config(state="disabled")
-            self.hellsgate_checkbox.config(state="disabled")
-            return  # Important : sortir de la fonction ici
             self.dll_entry.config(state="normal", fg="black")
+            return 
             if self.dll_entry.get() == "nom_de_la_dll.dll":
                 self.dll_entry.delete(0, tk.END)
             
         # Si on arrive ici, DLL n'est pas coché
         # On peut donc réactiver IAT (sauf si Hell's ou Halo's Gate est coché)
-        if not self.hellsgate_var.get() and not self.halosgate_var.get():
-            self.iat_checkbox.config(state="normal")
-        
+
         # Gestion de Hell's Gate et Halo's Gate (exclusion mutuelle)
         if self.hellsgate_var.get():
             self.halosgate_checkbox.config(state="disabled")
-            self.dll_checkbox.config(state="disabled")
+            # self.dll_checkbox.config(state="disabled")
         elif self.halosgate_var.get():
             self.hellsgate_checkbox.config(state="disabled")
-            self.dll_checkbox.config(state="disabled")
+            # self.dll_checkbox.config(state="disabled")
         else:
             # Aucun des deux n'est coché, on peut réactiver tout
             self.halosgate_checkbox.config(state="normal")
@@ -270,8 +291,6 @@ class OteriaAdversaryApp:
                 self.dll_checkbox.config(state="normal")
         
         # Si IAT Spoofing est coché, désactiver DLL
-        if self.iat_var.get():
-            self.dll_checkbox.config(state="disabled")
 
     def choose_file(self):
         """Ouvre une boîte de dialogue pour sélectionner un fichier"""
@@ -330,7 +349,8 @@ class OteriaAdversaryApp:
             "dll": self.dll_var.get(),
             "iat": self.iat_var.get(),
             "halosgate": self.halosgate_var.get(),
-            "hellsgate": self.hellsgate_var.get()
+            "hellsgate": self.hellsgate_var.get(),
+            "bypass": self.bypass_var.get()
         }
         
         # Récupérer les options de chiffrement

