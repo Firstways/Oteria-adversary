@@ -33,7 +33,7 @@ proc ntdllunhook(): bool =
     ntdllBase = mi.lpBaseOfDll
 
     # Ouvre la version sans hooks sur le disque de ntdll
-    ntdllFile = getOsFileHandle(open("C:\\\windows\\\system32\\\ntdll.dll", fmread))
+    ntdllFile = getOsFileHandle(open(r"C:\\windows\\system32\\ntdll.dll", fmread))
 
     # Le mappe en READONLY comme une image PE pour garantir que les offsets correspondent à ceux en mémoire
     # Les offsets sur le disque ne sont pas les mêmes que ceux en mémoire sans SEC_IMAGE
