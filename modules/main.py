@@ -50,8 +50,7 @@ def generate_main_function(evasion_options,encryption_options):
         ])
     if evasion_options["unhooking"]:
         main.extend([
-            "  var result = ntdllUnhook()",        
-            "  echo fmt \"unhook Ntdll: {bool(result)}\" "
+            "  var result = ntdllUnhook()"       
         ])
     if evasion_options["iat"] and not evasion_options["dll"]:
         main.extend([
