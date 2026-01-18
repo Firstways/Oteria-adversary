@@ -11,8 +11,7 @@ proc xor_tab(tab: array[322,byte]): array[322,byte] =
 
 
 def aes_cypher():
-    return
-"""
+    return"""
 proc initial_vector():array[12, byte] =
   var iv: array[12, byte]
   for i in 0..<12:
