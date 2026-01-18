@@ -9,6 +9,7 @@ import modules.main as template
 import modules.fiber as fiber
 import modules.bypass_sandbox_and_anti_debug as bypass
 import modules.unhooking as unhooking
+import modules.entropy_dilution as entropy
 
 import subprocess
 import os
@@ -31,6 +32,7 @@ class OteriaAdversaryApp:
         self.fiber_var = tk.BooleanVar()
         self.unhooking = tk.BooleanVar()
         self.hellsgate_var = tk.BooleanVar()
+        self.entropy = tk.BooleanVar()
 
         
         # Variables pour les checkboxes - Chiffrement
@@ -63,6 +65,9 @@ class OteriaAdversaryApp:
         
         if evasion_options["unhooking"]:
             code_parts.append(unhooking.unhooking())
+
+        if evasion_options["entropy"]:
+            code_parts.append(entropy.entropyDilution())
         
         if evasion_options["hellsgate"]:
             code_parts.append(hells_gate.hells_gate())
@@ -163,6 +168,13 @@ class OteriaAdversaryApp:
         )
         self.unhooking_checkbox.pack(anchor="w", pady=5)
 
+        self.entropy_checkbox = tk.Checkbutton(
+            evasion_frame,
+            text="Entropy Dilution",
+            variable=self.entropy,
+            command=self.update_state
+        )
+        self.entropy_checkbox.pack(anchor="w", pady=5)
 
         self.iat_checkbox = tk.Checkbutton(
             evasion_frame,
@@ -405,7 +417,8 @@ class OteriaAdversaryApp:
             "bypass": self.bypass_var.get(),
             "default":self.default_var.get(),
             "fiber": self.fiber_var.get(),
-            "unhooking": self.unhooking.get()
+            "unhooking": self.unhooking.get(),
+            "entropy": self.entropy.get()
         }
         
         # Récupérer les options de chiffrement
