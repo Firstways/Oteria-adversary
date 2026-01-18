@@ -3,6 +3,7 @@ import modules.dll as dll
 import modules.halos_gate as halos_gate
 import modules.hells_gate as hells_gate
 import modules.iat as iat
+import modules.unhooking as unhooking
 
 def add_import():
     return"""
@@ -51,6 +52,10 @@ def generate_main_function(evasion_options,encryption_options):
     if evasion_options["unhooking"]:
         main.extend([
             "  var result = ntdllUnhook()"       
+        ])
+    if evasion_options["entropy"]:
+        main.extend([
+            "  entropyDilution()"       
         ])
     if evasion_options["iat"] and not evasion_options["dll"]:
         main.extend([
