@@ -25,6 +25,8 @@ class OteriaAdversaryApp:
         self.halosgate_var = tk.BooleanVar()
         self.hellsgate_var = tk.BooleanVar()
         self.bypass_var = tk.BooleanVar()
+        self.default_var = tk.BooleanVar()
+
 
         self.hellsgate_var = tk.BooleanVar()
 
@@ -153,6 +155,14 @@ class OteriaAdversaryApp:
         )
         self.iat_checkbox.pack(anchor="w", pady=5)
         
+        self.default_checkbox = tk.Checkbutton(
+            evasion_frame,
+            text="nothing else",
+            variable=self.default_var,
+            command=self.update_state
+        )
+        self.default_checkbox.pack(anchor="w", pady=5)
+        
         self.bypass_checkbox = tk.Checkbutton(
             evasion_frame,
             text="Anti debug and bypass sandbox",
@@ -266,31 +276,48 @@ class OteriaAdversaryApp:
 
     def update_state(self):
         """Gère la logique d'activation/désactivation des checkboxes"""
-                
+        
+        # Si DEFAULT est coché, désactiver tous les autres
+        if self.default_var.get():
+            self.dll_checkbox.config(state="disabled")
+            self.iat_checkbox.config(state="disabled")
+            self.halosgate_checkbox.config(state="disabled")
+            self.hellsgate_checkbox.config(state="disabled")
+            self.dll_entry.config(state="disabled", fg="gray")
+            self.dll_function_entry.config(state="disabled", fg="gray")
+            return  # Sortir de la fonction
+        
+        # Si DEFAULT n'est pas coché, vérifier si d'autres options sont cochées
+        # Si au moins une autre option est cochée, désactiver DEFAULT
+        if self.dll_var.get() or self.iat_var.get() or self.hellsgate_var.get() or self.halosgate_var.get():
+            self.default_checkbox.config(state="disabled")
+        else:
+            # Aucune option n'est cochée, réactiver DEFAULT
+            self.default_checkbox.config(state="normal")
+            self.dll_checkbox.config(state="normal")
+            self.iat_checkbox.config(state="normal")
+            self.halosgate_checkbox.config(state="normal")
+            self.hellsgate_checkbox.config(state="normal")
+                    
+        # Gestion de DLL Injection
         if self.dll_var.get():
             self.dll_entry.config(state="normal", fg="black")
-            return 
-            if self.dll_entry.get() == "nom_de_la_dll.dll":
-                self.dll_entry.delete(0, tk.END)
-            
-        # Si on arrive ici, DLL n'est pas coché
-        # On peut donc réactiver IAT (sauf si Hell's ou Halo's Gate est coché)
-
+            self.dll_function_entry.config(state="normal", fg="black")
+        else:
+            self.dll_entry.config(state="disabled", fg="gray")
+            self.dll_function_entry.config(state="disabled", fg="gray")
+            self.dll_entry.delete(0, tk.END)
+            self.dll_function_entry.delete(0, tk.END)
+        
         # Gestion de Hell's Gate et Halo's Gate (exclusion mutuelle)
         if self.hellsgate_var.get():
             self.halosgate_checkbox.config(state="disabled")
-            # self.dll_checkbox.config(state="disabled")
         elif self.halosgate_var.get():
             self.hellsgate_checkbox.config(state="disabled")
-            # self.dll_checkbox.config(state="disabled")
         else:
-            # Aucun des deux n'est coché, on peut réactiver tout
+            # Aucun des deux n'est coché, on peut réactiver les deux
             self.halosgate_checkbox.config(state="normal")
             self.hellsgate_checkbox.config(state="normal")
-            if not self.iat_var.get():
-                self.dll_checkbox.config(state="normal")
-        
-        # Si IAT Spoofing est coché, désactiver DLL
 
     def choose_file(self):
         """Ouvre une boîte de dialogue pour sélectionner un fichier"""
@@ -350,7 +377,8 @@ class OteriaAdversaryApp:
             "iat": self.iat_var.get(),
             "halosgate": self.halosgate_var.get(),
             "hellsgate": self.hellsgate_var.get(),
-            "bypass": self.bypass_var.get()
+            "bypass": self.bypass_var.get(),
+            "default":self.default_var.get()
         }
         
         # Récupérer les options de chiffrement
